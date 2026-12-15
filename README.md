@@ -1,0 +1,44 @@
+# codiet-secure-kit
+
+Express + TypeScript 프로젝트용 보안 기본 세트 (비공개 패키지).
+
+## 설치 (GitHub)
+
+```bash
+npm install github:colinson-kr/codiet-secure-kit#v0.1.0
+# 또는 브랜치/커밋 지정: github:colinson-kr/codiet-secure-kit#main
+```
+
+비공개 저장소이므로 설치하는 머신(로컬, CI, 서버)에 이 저장소를 읽을 수 있는 GitHub 인증(SSH 키 또는 토큰)이 있어야 합니다.
+빌드 결과(`dist/`)를 저장소에 커밋해 두므로, 설치하는 쪽에서 따로 빌드하지 않습니다.
+
+## securityHeaders
+
+```ts
+import { securityHeaders } from "codiet-secure-kit";
+
+app.use(securityHeaders()); // iframe 전부 차단 (frame-ancestors 'none')
+
+app.use(
+  securityHeaders({ frameAncestors: ["https://*.cafe24.com", "https://*.cafe24shop.com"] }),
+);
+```
+
+| 헤더 | 값 | 막는 것 |
+| --- | --- | --- |
+| Content-Security-Policy | `frame-ancestors <옵션 또는 'none'>` | 허용 안 된 사이트의 iframe 삽입(클릭재킹) |
+| X-Content-Type-Options | `nosniff` | MIME 스니핑으로 인한 스크립트 실행 |
+| Referrer-Policy | `strict-origin-when-cross-origin` | 외부로 전체 URL(토큰 등) 유출 |
+| Strict-Transport-Security | `max-age=31536000; includeSubDomains` | HTTP 다운그레이드·중간자 공격 |
+| Permissions-Policy | `camera=(), microphone=(), geolocation=(), payment=(), usb=()` | 민감한 브라우저 기능 사용 |
+
+- `frameAncestors` 에 공백·`;`·`,`·따옴표·줄바꿈이 들어간 값, `'self'`/`'none'` 외의 키워드는 앱 시작 시 `TypeError` 로 거부합니다.
+- CSP 헤더는 `frame-ancestors` 만 담아 덮어씁니다. 다른 CSP 를 이미 쓰고 있다면 합쳐서 쓰세요.
+
+## 개발
+
+```bash
+npm install
+npm test        # vitest
+npm run build   # dist/ 생성 — src 를 바꾸면 반드시 빌드 후 dist 도 함께 커밋
+```
