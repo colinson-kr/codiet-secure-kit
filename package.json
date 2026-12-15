@@ -1,6 +1,6 @@
 {
   "name": "codiet-secure-kit",
-  "version": "0.7.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Express + TypeScript 프로젝트용 보안 기본 세트",
   "license": "UNLICENSED",
