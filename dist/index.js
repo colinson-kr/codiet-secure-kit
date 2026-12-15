@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.rateLimit = exports.InsecureSecretError = exports.assertDistinctSecrets = exports.requireSecret = exports.UnsafeUrlError = exports.isPrivateAddress = exports.safeFetch = exports.assertPublicHttpsUrl = exports.csrfGuard = exports.escapeHtml = exports.securityHeaders = void 0;
+exports.createSessionKit = exports.verifySignedToken = exports.createSignedToken = exports.rateLimit = exports.InsecureSecretError = exports.assertDistinctSecrets = exports.requireSecret = exports.UnsafeUrlError = exports.isPrivateAddress = exports.safeFetch = exports.assertPublicHttpsUrl = exports.csrfGuard = exports.escapeHtml = exports.securityHeaders = void 0;
 var securityHeaders_1 = require("./securityHeaders");
 Object.defineProperty(exports, "securityHeaders", { enumerable: true, get: function () { return securityHeaders_1.securityHeaders; } });
 var escapeHtml_1 = require("./escapeHtml");
@@ -18,3 +18,7 @@ Object.defineProperty(exports, "assertDistinctSecrets", { enumerable: true, get:
 Object.defineProperty(exports, "InsecureSecretError", { enumerable: true, get: function () { return secrets_1.InsecureSecretError; } });
 var rateLimit_1 = require("./rateLimit");
 Object.defineProperty(exports, "rateLimit", { enumerable: true, get: function () { return rateLimit_1.rateLimit; } });
+var session_1 = require("./session");
+Object.defineProperty(exports, "createSignedToken", { enumerable: true, get: function () { return session_1.createSignedToken; } });
+Object.defineProperty(exports, "verifySignedToken", { enumerable: true, get: function () { return session_1.verifySignedToken; } });
+Object.defineProperty(exports, "createSessionKit", { enumerable: true, get: function () { return session_1.createSessionKit; } });

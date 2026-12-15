@@ -132,6 +132,39 @@ app.use("/api/mall", rateLimit({ windowMs: 60_000, max: 300, keyFn: (req) => req
 - `keyFn` 에 쿼리스트링처럼 요청자가 마음대로 바꿀 수 있는 값을 쓰면 값을 바꿔 가며 한도를 피할 수 있습니다. 세션이나 서명 검증을 거친 값을 쓰세요.
 - 응답에 `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` 헤더를 붙입니다.
 
+## 서명 토큰 / 세션 쿠키
+
+HMAC-SHA256 서명 + 만료 + **용도(purpose)** 를 담은 토큰과, 그 토큰을 쓰는 세션 쿠키 함수입니다.
+
+```ts
+import { createSessionKit } from "codiet-secure-kit";
+
+type Session = { mallId: string; userId?: string; readOnly?: boolean };
+
+// SESSION_SECRET 을 requireSecret 으로 검사 — 운영에서 없거나 약하면 서버가 뜨지 않습니다.
+export const session = createSessionKit<Session>({
+  cookieName: "__Host-rs_session",
+  ttlSeconds: 12 * 60 * 60,
+  sameSite: "none",        // 카페24 관리자 iframe 안에서 열리는 경우
+  secure: process.env.NODE_ENV === "production",
+});
+
+session.setSessionCookie(res, session.createSessionToken({ mallId }));
+const payload = session.verifySessionToken(session.readSessionToken(req)); // 실패하면 null
+session.clearSessionCookie(res);
+
+// 다른 용도 토큰 (OAuth state 등)
+const state = session.sign({ mallId, nonce }, "oauth_state", 600);
+session.verify<{ mallId: string; nonce: string }>(state, "oauth_state");
+```
+
+- 토큰: `base64url(JSON {v, p, d, iat, exp}).base64url(HMAC)`. 위조·다른 키·다른 용도·만료·형식 오류는 모두 `null`.
+- **용도가 다르면 통과하지 않습니다.** OAuth state 처럼 누구나 받을 수 있는 토큰을 세션 토큰으로 바꿔 쓰는 공격을 막습니다.
+- 쿠키는 항상 `HttpOnly`. 기본 `SameSite=Lax; Secure`. `sameSite: "none"` 인데 `secure: false`(로컬 http)면 `Lax` 로 낮춥니다.
+- `partitioned: true` 로 iframe 쿠키에 `Partitioned`(CHIPS)를 붙일 수 있습니다.
+- `readSessionToken` 은 `Authorization: Bearer` 를 먼저, 그다음 쿠키를 봅니다 (서드파티 쿠키를 막는 Safari 대비). `allowBearer: false` 로 끌 수 있습니다.
+- 키 없이 `createSignedToken(payload, { secret, purpose, ttlSeconds })` / `verifySignedToken(token, { secret, purpose })` 를 직접 쓸 수도 있습니다.
+
 ## 개발
 
 ```bash

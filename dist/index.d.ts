@@ -9,3 +9,5 @@ export { requireSecret, assertDistinctSecrets, InsecureSecretError } from "./sec
 export type { RequireSecretOptions, AssertDistinctSecretsOptions } from "./secrets";
 export { rateLimit } from "./rateLimit";
 export type { RateLimitOptions } from "./rateLimit";
+export { createSignedToken, verifySignedToken, createSessionKit } from "./session";
+export type { SignOptions, VerifyOptions, SessionKitOptions, SessionKit, SameSite } from "./session";
