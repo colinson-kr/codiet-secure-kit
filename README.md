@@ -70,6 +70,29 @@ app.use(
 - `allowedPatterns` 의 `*` 는 맨 앞 라벨에만 쓸 수 있고 하위 도메인과만 일치합니다. `https://*.cafe24.com` 은 `cafe24.com` 자체, `evil-cafe24.com`, `cafe24.com.evil.com`, `http://` 와는 일치하지 않습니다.
 - 서버 간 호출(웹훅, 다른 서버의 API 호출)은 Origin 이 없어 막히므로 그런 경로에는 걸지 마세요.
 
+## assertPublicHttpsUrl / safeFetch
+
+사용자가 넘긴 URL(웹훅 주소, 이미지 주소 등)로 서버가 요청을 보낼 때, 내부망이나 클라우드 메타데이터(`169.254.169.254`)를 찌르게 만드는 SSRF 공격을 막습니다.
+
+```ts
+import { assertPublicHttpsUrl, safeFetch, UnsafeUrlError } from "codiet-secure-kit";
+
+try {
+  await assertPublicHttpsUrl(input); // 저장 전 검사
+  const res = await safeFetch(input, { method: "POST", body, signal: AbortSignal.timeout(5000) });
+} catch (err) {
+  if (err instanceof UnsafeUrlError) console.warn(err.reason, err.message);
+}
+```
+
+- https 만 허용합니다.
+- `localhost`, `*.localhost`, `*.local`, `*.internal` 이름은 거부합니다.
+- `dns.lookup(all: true)` 결과 중 하나라도 아래 대역이면 거부합니다.
+  `0/8, 10/8, 100.64/10, 127/8, 169.254/16, 172.16/12, 192.168/16, 224/3, ::, ::1, fc00::/7, fe80::/10, ff00::/8` (IPv4-mapped IPv6 포함)
+- 거부하면 `UnsafeUrlError` 를 던집니다. `reason` 은 `INVALID_URL | NOT_HTTPS | BLOCKED_HOSTNAME | DNS_FAILED | PRIVATE_ADDRESS` 중 하나입니다.
+- `safeFetch` 는 리다이렉트를 따라가지 않고 3xx 응답을 그대로 돌려줍니다. 또한 소켓을 열 때 IP 를 다시 검사하므로, 검사 후 DNS 응답을 내부 IP 로 바꾸는 DNS 리바인딩도 막습니다.
+- `safeFetch` 는 [undici](https://github.com/nodejs/undici) 를 사용하며 Node 20.18.1 이상이 필요합니다.
+
 ## 개발
 
 ```bash

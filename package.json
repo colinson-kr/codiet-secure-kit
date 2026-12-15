@@ -1,6 +1,6 @@
 {
   "name": "codiet-secure-kit",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Express + TypeScript 프로젝트용 보안 기본 세트",
   "license": "UNLICENSED",
@@ -17,7 +17,7 @@
     "dist"
   ],
   "engines": {
-    "node": ">=18"
+    "node": ">=20.18.1"
   },
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
@@ -37,5 +37,8 @@
     "supertest": "^7.1.4",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "undici": "^7.30.5"
   }
 }
