@@ -7,3 +7,5 @@ export { assertPublicHttpsUrl, safeFetch, isPrivateAddress, UnsafeUrlError } fro
 export type { AssertPublicHttpsUrlOptions, LookupAllFn, SafeFetchInit, UnsafeUrlReason } from "./ssrf";
 export { requireSecret, assertDistinctSecrets, InsecureSecretError } from "./secrets";
 export type { RequireSecretOptions, AssertDistinctSecretsOptions } from "./secrets";
+export { rateLimit } from "./rateLimit";
+export type { RateLimitOptions } from "./rateLimit";

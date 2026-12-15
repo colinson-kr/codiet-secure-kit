@@ -111,6 +111,27 @@ assertDistinctSecrets(["SESSION_SECRET", "JWT_SECRET", "CAFE24_CLIENT_SECRET"]);
 - 에러와 경고 메시지에는 비밀값 자체를 넣지 않습니다.
 - 키 생성: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`
 
+## rateLimit
+
+같은 사용자(기본: IP)의 요청 횟수를 제한합니다. 넘으면 `429 {"error":"RATE_LIMITED","message":"잠시 후 다시 시도해 주세요"}` 와 `Retry-After` 헤더를 돌려줍니다.
+
+```ts
+import { rateLimit } from "codiet-secure-kit";
+
+app.set("trust proxy", 1); // nginx·로드밸런서 뒤라면 필수 (실제 IP 로 세기 위해)
+app.use("/api/public", rateLimit({ windowMs: 60_000, max: 60 }));
+app.post("/admin/login", rateLimit({ windowMs: 15 * 60_000, max: 10 }), login);
+
+// 쇼핑몰 아이디 기준 (검증된 값만 쓰세요)
+app.use("/api/mall", rateLimit({ windowMs: 60_000, max: 300, keyFn: (req) => req.session?.mallId }));
+```
+
+- 서버 메모리에 고정 시간 창 방식으로 셉니다. 서버를 여러 대 띄우거나 재시작하면 서버마다 따로 / 처음부터 셉니다.
+- 기한이 지난 기록은 `windowMs` 마다 자동으로 지웁니다.
+- `keyFn` 이 빈 값을 돌려주면 IP 로 셉니다. IPv6 는 /64 대역 단위로 묶어 셉니다.
+- `keyFn` 에 쿼리스트링처럼 요청자가 마음대로 바꿀 수 있는 값을 쓰면 값을 바꿔 가며 한도를 피할 수 있습니다. 세션이나 서명 검증을 거친 값을 쓰세요.
+- 응답에 `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` 헤더를 붙입니다.
+
 ## 개발
 
 ```bash

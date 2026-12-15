@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.InsecureSecretError = exports.assertDistinctSecrets = exports.requireSecret = exports.UnsafeUrlError = exports.isPrivateAddress = exports.safeFetch = exports.assertPublicHttpsUrl = exports.csrfGuard = exports.escapeHtml = exports.securityHeaders = void 0;
+exports.rateLimit = exports.InsecureSecretError = exports.assertDistinctSecrets = exports.requireSecret = exports.UnsafeUrlError = exports.isPrivateAddress = exports.safeFetch = exports.assertPublicHttpsUrl = exports.csrfGuard = exports.escapeHtml = exports.securityHeaders = void 0;
 var securityHeaders_1 = require("./securityHeaders");
 Object.defineProperty(exports, "securityHeaders", { enumerable: true, get: function () { return securityHeaders_1.securityHeaders; } });
 var escapeHtml_1 = require("./escapeHtml");
@@ -16,3 +16,5 @@ var secrets_1 = require("./secrets");
 Object.defineProperty(exports, "requireSecret", { enumerable: true, get: function () { return secrets_1.requireSecret; } });
 Object.defineProperty(exports, "assertDistinctSecrets", { enumerable: true, get: function () { return secrets_1.assertDistinctSecrets; } });
 Object.defineProperty(exports, "InsecureSecretError", { enumerable: true, get: function () { return secrets_1.InsecureSecretError; } });
+var rateLimit_1 = require("./rateLimit");
+Object.defineProperty(exports, "rateLimit", { enumerable: true, get: function () { return rateLimit_1.rateLimit; } });
