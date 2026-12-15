@@ -49,6 +49,27 @@ const html = `<p title="${escapeHtml(review.title)}">${escapeHtml(review.body)}<
 - `null`/`undefined` → `""`, 숫자 등은 `String()` 후 이스케이프
 - 태그 사이 텍스트와 **따옴표로 감싼** 속성값에만 안전합니다. 따옴표 없는 속성, `<script>`/`<style>` 안, `href`/`src` 의 URL(`javascript:`)은 따로 검증하세요.
 
+## csrfGuard
+
+다른 사이트가 로그인된 사용자의 브라우저로 POST/PUT/PATCH/DELETE 를 보내는 CSRF 공격을 막습니다.
+
+```ts
+import { csrfGuard } from "codiet-secure-kit";
+
+app.use(
+  csrfGuard({
+    allowedOrigins: ["https://reviewecho.kr"],
+    allowedPatterns: ["https://*.cafe24.com"],
+  }),
+);
+```
+
+- GET/HEAD/OPTIONS 는 통과합니다. GET 으로 상태를 바꾸는 라우트는 만들지 마세요.
+- 그 외 요청은 `Origin`(없으면 `Referer` 의 출처)이 허용 목록에 있어야 통과하고, 아니면 `403 {"error":"CSRF_ORIGIN_REJECTED"}` 입니다.
+- `Origin` 과 `Referer` 가 모두 없거나, `Origin: null` 이면 거부합니다.
+- `allowedPatterns` 의 `*` 는 맨 앞 라벨에만 쓸 수 있고 하위 도메인과만 일치합니다. `https://*.cafe24.com` 은 `cafe24.com` 자체, `evil-cafe24.com`, `cafe24.com.evil.com`, `http://` 와는 일치하지 않습니다.
+- 서버 간 호출(웹훅, 다른 서버의 API 호출)은 Origin 이 없어 막히므로 그런 경로에는 걸지 마세요.
+
 ## 개발
 
 ```bash
