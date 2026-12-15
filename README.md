@@ -93,6 +93,24 @@ try {
 - `safeFetch` 는 리다이렉트를 따라가지 않고 3xx 응답을 그대로 돌려줍니다. 또한 소켓을 열 때 IP 를 다시 검사하므로, 검사 후 DNS 응답을 내부 IP 로 바꾸는 DNS 리바인딩도 막습니다.
 - `safeFetch` 는 [undici](https://github.com/nodejs/undici) 를 사용하며 Node 20.18.1 이상이 필요합니다.
 
+## requireSecret / assertDistinctSecrets
+
+서버 시작 시 비밀값 환경변수를 검사해서, 운영에서 약한 키로 서버가 뜨는 것을 막습니다.
+
+```ts
+import { requireSecret, assertDistinctSecrets } from "codiet-secure-kit";
+
+const SESSION_SECRET = requireSecret("SESSION_SECRET");
+const JWT_SECRET = requireSecret("JWT_SECRET", { minLength: 48 });
+assertDistinctSecrets(["SESSION_SECRET", "JWT_SECRET", "CAFE24_CLIENT_SECRET"]);
+```
+
+- `NODE_ENV=production` 에서 값이 없거나, `change-me`·`secret`·`your-secret-here` 같은 예시값이거나, `minLength`(기본 32) 미만이거나, 같은 문자만 반복한 값이면 `InsecureSecretError` 를 던집니다.
+- 그 밖의 환경에서는 `console.warn` 으로 경고만 하고 값을 돌려줍니다 (없으면 `""`).
+- `assertDistinctSecrets` 는 같은 값을 쓰는 비밀값 이름을 경고하고, 그 묶음을 돌려줍니다.
+- 에러와 경고 메시지에는 비밀값 자체를 넣지 않습니다.
+- 키 생성: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`
+
 ## 개발
 
 ```bash
