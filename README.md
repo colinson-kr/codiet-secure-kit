@@ -35,6 +35,20 @@ app.use(
 - `frameAncestors` 에 공백·`;`·`,`·따옴표·줄바꿈이 들어간 값, `'self'`/`'none'` 외의 키워드는 앱 시작 시 `TypeError` 로 거부합니다.
 - CSP 헤더는 `frame-ancestors` 만 담아 덮어씁니다. 다른 CSP 를 이미 쓰고 있다면 합쳐서 쓰세요.
 
+## escapeHtml
+
+서버에서 HTML 을 문자열로 조립할 때 값을 안전한 텍스트로 바꿉니다.
+
+```ts
+import { escapeHtml } from "codiet-secure-kit";
+
+const html = `<p title="${escapeHtml(review.title)}">${escapeHtml(review.body)}</p>`;
+```
+
+- `& < > " '` → `&amp; &lt; &gt; &quot; &#39;`
+- `null`/`undefined` → `""`, 숫자 등은 `String()` 후 이스케이프
+- 태그 사이 텍스트와 **따옴표로 감싼** 속성값에만 안전합니다. 따옴표 없는 속성, `<script>`/`<style>` 안, `href`/`src` 의 URL(`javascript:`)은 따로 검증하세요.
+
 ## 개발
 
 ```bash
